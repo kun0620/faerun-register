@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หารค่าปาร์ตี้</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1f4b,#e8ecf6);--mute:light-dark(#566283,#9aa6c4);--line:light-dark(#d5dbe8,#24366a);--acc:light-dark(#e0115f,#ff4d8d);--pos:light-dark(#0a7a55,#4fd1a0);--soft:light-dark(#f4f6fb,#132452);--chip:light-dark(#0b1f4b,#2b4fa8);--pri:light-dark(#0b1f4b,#ff4d8d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Red Hat Display","IBM Plex Sans Thai",sans-serif;font-weight:700;line-height:1.15;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+input,select{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px 14px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+
+header{background:#0b1f4b;color:#fff;padding:22px 16px 26px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+#title{background:transparent;border:0;border-bottom:2px solid #ffffff40;border-radius:0;color:#fff;font:700 clamp(30px,6vw,46px)/1.1 "Red Hat Display","IBM Plex Sans Thai",sans-serif;padding:4px 0;min-width:240px;flex:1 1 320px}
+#title::placeholder{color:#ffffff80}
+#titleV{font-size:clamp(30px,6vw,46px);flex:1 1 320px;overflow-wrap:anywhere}
+.stat{display:flex;gap:28px}
+.stat div{display:grid}
+.stat span{font-size:14px;color:#c9d3ec}
+.stat .big{font-size:clamp(30px,6vw,44px);color:#ff4d8d}
+.stat .big.w{color:#fff}
+#bar{max-width:1240px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#c9d3ec}
+#mode{border:1px solid #ffffff55;border-radius:999px;padding:2px 10px;color:#fff}
+#saveSt.err{color:#ff9dbf;font-weight:600}
+
+main{max-width:1240px;margin:auto;padding:18px 16px 60px;display:grid;gap:18px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#res{position:sticky;top:16px}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.col>section+section{margin-top:18px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.msg{color:var(--acc);font-size:14px;margin:8px 0 0}
+.msg:empty{display:none}
+.pri{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600;white-space:nowrap}
+.x{border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;width:44px;padding:0}
+.x:hover{color:var(--acc)}
+
+/* banner: version conflict, load errors */
+#banner{max-width:1240px;margin:18px auto 0;padding:0 16px}
+#banner .box{border:1px solid var(--acc);background:var(--panel);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#banner p{margin:0;flex:1 1 16em}
+
+/* landing and share links */
+#landing{max-width:560px;margin:40px auto;padding:0 16px}
+#landing section{display:grid;gap:12px}
+#landing p{margin:0;color:var(--mute)}
+#share{grid-column:1/-1}
+.link{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.link input{font-size:14px}
+.link b{grid-column:1/-1;font-size:14px}
+
+/* people */
+#people{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#people li{display:flex;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding-left:4px}
+#people input{border:0;background:transparent;width:5.5em;min-height:40px;padding:6px 8px}
+#people li.v{padding:6px 14px}
+form{display:flex;gap:8px}
+
+/* kitty */
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 44px;gap:8px;margin-bottom:8px}
+.prow input{text-align:right;font-variant-numeric:tabular-nums}
+.prow.v{grid-template-columns:minmax(0,1fr) auto;padding:6px 0;border-bottom:1px solid var(--line);margin:0}
+.dash{width:100%;border-style:dashed}
+#psum{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;font-size:14px;color:var(--mute)}
+#psum:empty{display:none}
+#psum b{color:var(--ink);font-variant-numeric:tabular-nums}
+#psum .neg{color:var(--acc)}
+
+/* items */
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item:first-child{border-top:0;padding-top:4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 44px;gap:8px}
+.row.v{grid-template-columns:minmax(0,1fr) auto;font-weight:600}
+.iprice{text-align:right;font-variant-numeric:tabular-nums}
+.payer{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--mute);white-space:nowrap}
+.payer select{flex:1;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.chips span{font-size:14px;color:var(--mute);margin-right:4px}
+.chip{min-height:36px;padding:4px 12px;border-radius:999px;font-size:15px;color:var(--mute)}
+.chip.on{background:var(--chip);color:#fff;border-color:var(--chip)}
+.chip.all{border-style:dashed}
+.per{font-size:14px;color:var(--mute);margin:8px 0 0}
+.per.warn{color:var(--acc)}
+#addI{margin-top:6px}
+.empty{padding:14px 0;color:var(--mute)}
+
+/* results */
+#tr li{border-bottom:1px solid var(--line)}
+#tr label{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;cursor:pointer}
+#tr input{width:24px;height:24px;min-height:0;accent-color:var(--pos)}
+.amt{font:700 22px/1 "Red Hat Display",sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+#tr .done .who,#tr .done .amt{color:var(--mute);text-decoration:line-through}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#prog{font-size:14px;color:var(--pos);font-weight:600}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.pos{color:var(--pos);font-weight:600}.neg{color:var(--acc);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.acts button{flex:1 1 10em}
+#confirm{margin-top:10px;padding:12px;border:1px solid var(--acc);border-radius:12px}
+#confirm p{margin:0 0 10px}
+#confirm div{display:flex;gap:8px}
+#fallback{width:100%;min-height:160px;margin-top:10px;font:14px/1.5 inherit;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+</style></head><body>
+
+<div id="landing" hidden>
+ <section>
+  <h1>หารค่าปาร์ตี้</h1>
+  <p>ใส่รายชื่อคน เงินกองกลาง และค่าใช้จ่าย แล้วระบบจะสรุปว่าใครต้องโอนให้ใคร ได้ลิงก์ส่งให้เพื่อนเปิดดูและติ๊กว่าโอนแล้ว</p>
+  <button class="pri" id="create">สร้างปาร์ตี้ใหม่</button>
+  <button id="createSample">ลองด้วยข้อมูลตัวอย่าง</button>
+  <p class="msg" id="lmsg"></p>
+ </section>
+</div>
+
+<div id="app" hidden>
+<header>
+ <div class="in">
+  <input id="title" aria-label="ชื่องานปาร์ตี้" placeholder="ชื่องานปาร์ตี้">
+  <h1 id="titleV"></h1>
+  <div class="stat"><div><span>ยอดรวม (บาท)</span><b class="big" id="total">0</b></div><div><span>จำนวนคน</span><b class="big w" id="count">0</b></div></div>
+ </div>
+ <div id="bar"><span id="mode"></span><span id="saveSt" role="status" aria-live="polite"></span></div>
+</header>
+
+<div id="banner" hidden><div class="box"><p id="bannerMsg"></p><button class="pri" id="reload">โหลดใหม่</button></div></div>
+
+<main>
+<div class="col">
+ <section id="share" hidden>
+  <h2>ส่งลิงก์ให้เพื่อน</h2>
+  <div class="link"><b>ลิงก์ดู · ส่งในกลุ่มได้</b><input id="viewUrl" readonly aria-label="ลิงก์ดู"><button data-copy="viewUrl">คัดลอก</button></div>
+  <div class="link"><b>ลิงก์แก้ · เก็บไว้คนเดียว ใครได้ลิงก์นี้แก้รายการได้</b><input id="editUrl" readonly aria-label="ลิงก์แก้"><button data-copy="editUrl">คัดลอก</button></div>
+  <p class="msg" id="smsg"></p>
+ </section>
+
+ <section>
+  <h2>คนในปาร์ตี้</h2>
+  <ul id="people"></ul>
+  <form id="addP" data-edit><input id="newP" placeholder="พิมพ์ชื่อเพื่อน แล้วกดเพิ่ม" aria-label="ชื่อคนใหม่" autocomplete="off"><button class="pri">เพิ่มคน</button></form>
+  <p class="msg" id="pmsg"></p>
+ </section>
+
+ <section>
+  <h2>เงินกองกลาง</h2>
+  <ul id="pool"></ul>
+  <button class="dash" id="addC" data-edit>+ ใส่เงินกองกลาง</button>
+  <p id="psum"></p>
+  <p class="note" data-edit>ของที่ซื้อด้วยเงินกองกลาง ให้เลือก “จ่ายโดย: กองกลาง” ระบบจะคิดเงินที่เหลือ (หรือที่ขาด) ให้เอง</p>
+ </section>
+
+ <section>
+  <h2>รายการค่าใช้จ่าย</h2>
+  <ul id="items"></ul>
+  <button class="dash" id="addI" data-edit>+ เพิ่มรายการ</button>
+ </section>
+</div>
+
+<section id="res">
+ <div class="top"><h2>ใครต้องโอนให้ใคร</h2><span id="prog"></span></div>
+ <ul id="tr"></ul>
+ <p class="msg" id="tmsg"></p>
+ <div class="tbl"><table><thead><tr><th>ชื่อ</th><th>จ่ายไป</th><th>ส่วนที่ต้องจ่าย</th><th>ส่วนต่าง</th></tr></thead><tbody id="bal"></tbody></table></div>
+ <p class="note">“จ่ายไป” รวมเงินที่ใส่กองกลางด้วย ส่วนต่าง + คือได้เงินคืน ส่วน − คือต้องโอนออก เศษสตางค์ที่หารไม่ลงตัวจะปัดให้คนแรก ๆ ในรายชื่อคนละ 1 สตางค์</p>
+ <div class="acts"><button class="pri" id="copy">คัดลอกสรุปไปส่งในแชท</button><button id="reset" data-edit>เริ่มใหม่</button></div>
+ <p class="msg" id="cmsg"></p>
+ <textarea id="fallback" readonly aria-label="ข้อความสรุป" hidden></textarea>
+ <div id="confirm" hidden><p>ล้างคนและรายการทั้งหมด? ลิงก์ยังใช้ได้เหมือนเดิม</p><div><button class="pri" id="yes">ล้างทั้งหมด</button><button id="no">ยกเลิก</button></div></div>
+</section>
+</main>
+</div>
+
+<script type="module" src="/party/app.js"></script>
+</body></html>

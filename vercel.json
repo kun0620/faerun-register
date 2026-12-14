@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/party/:id([A-Za-z0-9_-]{22})", "destination": "/party/index.html" }
+  ]
+}

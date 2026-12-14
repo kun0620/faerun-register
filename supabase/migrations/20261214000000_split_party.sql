@@ -3,7 +3,7 @@
 --
 -- Access model: no login. RLS is on with no policies and every table privilege is
 -- revoked from anon and authenticated, so the tables cannot be read or written
--- directly. The page talks to four SECURITY DEFINER functions:
+-- directly. The page talks to five SECURITY DEFINER functions:
 --   create_party(data)                       -> id, edit_key (the key is returned once; only its hash is stored)
 --   get_party(id)                            -> data, version, ticked transfers (anyone with the id)
 --   check_edit_key(id, key)                  -> boolean

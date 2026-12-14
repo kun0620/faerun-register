@@ -15,6 +15,15 @@ if (key.startsWith('sb_secret_') || (jwtRole !== null && jwtRole !== 'anon')) {
   console.error('party/build-config: refusing a secret key; use the publishable (anon) key');
   process.exit(1);
 }
+// catch swapped or mistyped values here rather than as a broken page
+if (!/^https:\/\/[^\s/]+\/?$/.test(url)) {
+  console.error(`party/build-config: SUPABASE_URL must look like https://<ref>.supabase.co${/^(sb_|eyJ)/.test(url) ? ' (it holds a key: are URL and KEY swapped?)' : ''}`);
+  process.exit(1);
+}
+if (!key.startsWith('sb_publishable_') && jwtRole !== 'anon') {
+  console.error(`party/build-config: SUPABASE_KEY must be a publishable key (sb_publishable_...)${/^https?:/.test(key) ? ' (it holds a URL: are URL and KEY swapped?)' : ''}`);
+  process.exit(1);
+}
 writeFileSync(new URL('./config.js', import.meta.url),
   `export const SUPABASE_URL = ${JSON.stringify(url)};\nexport const SUPABASE_KEY = ${JSON.stringify(key)};\n`);
 console.log('party/build-config: wrote party/config.js');
